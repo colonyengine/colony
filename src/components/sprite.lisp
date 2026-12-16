@@ -4,6 +4,15 @@
   ((%name :accessor name
           :initarg :name
           :initform nil)
+   (%frames :accessor frames
+            :initarg :frames
+            :initform 1)
+   (%duration :accessor duration
+              :initarg :duration
+              :initform 1)
+
+   (%index :reader index)
+   (%initial-index :reader initial-index)
    (%spec :reader spec
           :initarg :spec
           :initform nil)
@@ -14,14 +23,6 @@
                  ;; this component.
                  :initform :spritesheet)
    (%spritesheet :reader spritesheet)
-   (%index :reader index)
-   (%initial-index :reader initial-index)
-   (%frames :accessor frames
-            :initarg :frames
-            :initform 1)
-   (%duration :accessor duration
-              :initarg :duration
-              :initform 1)
    (%repeat :accessor repeat
             :initarg :repeat
             :initform t)
