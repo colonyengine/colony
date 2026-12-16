@@ -613,7 +613,8 @@
   (:export
    #:material
    #:render
-   #:render-p)
+   #:render-p
+   #:with-material)
   ;; sprite
   (:export
    #:frames
@@ -818,8 +819,7 @@
    #:define-material
    #:define-material-profile
    #:uniform-ref-p
-   #:uniform-ref
-   #:with-material)
+   #:uniform-ref)
   ;; kernel
   (:export
    #:attach-component
