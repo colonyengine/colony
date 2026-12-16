@@ -21,11 +21,10 @@
         :with size = (make-array count)
         :for sprite :in spec
         :for i :from 0
-        :do (destructuring-bind (&key id x y w h y-flipped &allow-other-keys)
+        :do (destructuring-bind (&key id x y w h &allow-other-keys)
                 sprite
               (when (and id x y w h)
-                ;; TODO: Make sure y-flip math is correct
-                (setf (aref pos i) (vector x (if y-flipped (- 1 y h) y))
+                (setf (aref pos i) (vector x y)
                       (aref size i) (vector w h)
                       (u:href (spritesheet-sprites spritesheet) id) i)))
         :finally (shadow:write-buffer-path name :path :pos :index 0 :value pos)
