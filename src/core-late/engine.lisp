@@ -87,4 +87,5 @@
   (setf (running-p core) nil))
 
 (defun inspect-core ()
-  (inspect *core-debug*))
+  (let ((sb-impl::*inspect-length* 256))
+    (inspect *core-debug*)))
