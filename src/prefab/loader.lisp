@@ -54,7 +54,67 @@
                                           (%init-injected-ref-environment v)
                                           (funcall (thunk v) context))))))
                 (apply #'reinitialize-instance
-                       component :actor actor args)))))))))
+                       component :actor actor args)))))))
+    components))
+
+;; TODO: This package is using the #:colony package in a bad
+;; way--because the colony package is poorly organized and is being used
+;; by both the engine and the appdev.
+(defun invoke-component-resource-initialization (context components)
+  (let* ((core (c::core context))
+         (component-by-type (u:dict #'equal)))
+    ;; First, collect the components by their type, ensuring that types
+    ;; which are not in the dependency type graph are marked as the
+    ;; unknown type.
+    (u:do-hash-values (actor-table components)
+      (u:do-hash-values (id-table actor-table)
+        (u:do-hash-values (component-table id-table)
+          (u:do-hash-keys (component component-table)
+            (let* ((type
+                     ;; First figure out the real type.
+                     (c::qualify-component core (c::component-type component)))
+                   (type
+                     ;; Then, determine if it is in the type graph or should be
+                     ;; considered the unknown type (wrt the type graph).
+                     (c::canonicalize-component-type type core)))
+              (push component (u:href component-by-type type)))))))
+
+    ;; NOTE: This next form has been bastardized from Step 4,
+    ;; :type-policy handling in the function EXECUTE-FLOW. TODO: This
+    ;; operation should be abstracted better between the two places, but
+    ;; the component-flow code and algorithm is temporary and will be
+    ;; replaced fully at some future time.
+    (let* ((component-dependency-graph
+             (u:href (c::analyzed-graphs core) 'c::component-dependency))
+           (annotation (c::annotation component-dependency-graph))
+           (dependency-type-order
+             (c::toposort component-dependency-graph)))
+
+      ;; Next, invoke the USER protocol in a type ordered manner! This
+      ;; allows the user to immediately perform initialization actions
+      ;; (like loading resources and injecting them into the resource
+      ;; cache) at MAKE-PREFAB-INSTANCE time--instead of the much later
+      ;; C:ON-COMPONENT-INITIALIZE time when it is too late wrt the code
+      ;; which called MAKE-PREFAB-INSTANCE.
+
+      (dolist (dependency-type dependency-type-order)
+        (cond
+          ;; If it is a regular type, then act on all available
+          ;; components for that type.
+          ((c::is-syntax-form-p '(c::component-type) dependency-type)
+           (dolist (component (u:href component-by-type
+                                      (second dependency-type)))
+             (c:on-component-resource-initialize component)))
+
+          ;; If it is the unknown type, then run all components in
+          ;; the unknown type set.
+          ((c::is-syntax-form-p '(c::unknown-types) dependency-type)
+           (dolist (component (u:href component-by-type
+                                      (c::unknown-type-id annotation)))
+             (c:on-component-resource-initialize component)))
+          (t
+           (error (u:cat "INVOKE-COMPONENT-RESOURCE-INITIALIZATION "
+                         ":type-policy is broken."))))))))
 
 (defun make-actor-relationships (context prefab actors parent)
   (let ((parent (or parent (c::scene-tree (c::core context))))
@@ -75,12 +135,13 @@
     (u:mvlet* ((context (c:context core))
                (actors root (make-actors context prefab))
                (spec (list (name prefab) (library prefab))))
-      (make-actor-components context actors)
-      (make-actor-relationships context prefab actors parent)
-      (u:do-hash-values (actor actors)
-        (c:spawn-actor actor))
-      (push root (u:href (c::prefab-entities core) spec))
-      root)))
+      (let ((components (make-actor-components context actors)))
+        (make-actor-relationships context prefab actors parent)
+        (u:do-hash-values (actor actors)
+          (c:spawn-actor actor))
+        (invoke-component-resource-initialization context components)
+        (push root (u:href (c::prefab-entities core) spec))
+        root))))
 
 (defun load-prefab (core spec parent)
   (destructuring-bind (name library &key ttl) spec

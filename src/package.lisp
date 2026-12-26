@@ -832,6 +832,7 @@
    #:on-component-destroy
    #:on-component-initialize
    #:on-component-physics-update
+   #:on-component-resource-initialize
    #:on-component-slave-render
    #:on-component-render
    #:on-component-update)

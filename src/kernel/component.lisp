@@ -177,6 +177,8 @@ one of the same type."
 
 ;;; Protocol methods
 
+(defmethod on-component-resource-initialize ((self component)))
+
 (defmethod on-component-initialize ((self component)))
 
 (defmethod on-component-attach ((self component) (actor actor)))

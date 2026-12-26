@@ -18,6 +18,8 @@ long the thing has yet to live, with NIL meaning infinity."))
 
 ;;; Component
 
+(defgeneric on-component-resource-initialize (component))
+
 (defgeneric on-component-initialize (component))
 
 (defgeneric on-component-attach (component actor))
