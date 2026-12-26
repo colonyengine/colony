@@ -17,8 +17,11 @@
    #:define-printer
    #:fn->
    #:if-found
+   #:mvb
    #:mvlet
    #:mvlet*
+   #:once-when-dirty-p
+   #:once-when-dirty-val
    #:unless-found
    #:until
    #:when-found

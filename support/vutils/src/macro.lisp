@@ -117,6 +117,29 @@ GETHASH."
              (declare (ignorable ,@(hash-keys mapping)))
              ,@body))))))
 
+(defmacro once-when-dirty-p (place-form &body body)
+  "Check the boolean value at PLACE-FORM and if nil, execute the
+body. When the BODY fully completes, setf PLACE-FORM to the boolean
+value T. Return the value of the last expression in the body."
+  (alexandria:with-gensyms (val)
+    `(unless ,place-form
+       ;; if the body escapes before the final setf, it _may_ be still
+       ;; dirty!
+       (let ((,val (progn ,@body)))
+         (setf ,place-form t)
+         ,val))))
+
+(defmacro once-when-dirty-val (place-form &body body)
+  "Check the value at PLACE-FORM and if nil, execute the
+body. When the BODY fully completes, setf PLACE-FORM to the value of the
+last form in BODY. Return the value of the last expression in the body."
+  (alexandria:with-gensyms (val)
+    `(unless ,place-form
+       ;; if the body escapes before the final setf, it _may_ be still
+       ;; dirty!
+       (let ((,val (progn ,@body)))
+         (setf ,place-form ,val)))))
+
 (defmacro with-temp-package (&body body)
   (with-gensyms (package package-name)
     `(let ((,package (or (find-package ',package-name)
@@ -125,6 +148,10 @@ GETHASH."
             (let ((*package* ,package))
               ,@body)
          (delete-package ,package)))))
+
+(defmacro mvb ((&rest vars) value-form &body body)
+  "A shorter way to write the symbol MULTIPLE-VALUE-BIND."
+  `(multiple-value-bind ,vars ,value-form ,@body))
 
 (defmacro define-package (package &body options)
   (let ((extension-keywords '(:inherit :inherit-external)))
