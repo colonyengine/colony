@@ -165,13 +165,13 @@ additional work applied to them to convert them to *physical* data.
 *shader-variable* names along with their values (or how to compute them), and a
 set of *textures*.
 
-- **materialization**: Constructing or loading a piece of information (such as
-an image, audio file, etc) into the main memory of the app. Examples: loading a
-file from disk into an in memory data structure, procedurally generating
-information (such as a texture-map image or an entire level) in an in main
-memory form, etc. Can be used to represent the construction of a *prefab* into
-main memory or the construction of descriptions of data like a *texture object*
-from a *texture instance*.
+- **materialization**, **materialized**: Constructing or loading a piece of
+information (such as an image, audio file, etc) into the main memory of the
+app. Examples: loading a file from disk into an in memory data structure,
+procedurally generating information (such as a texture-map image or an entire
+level) in an in main memory form, etc. Can be used to represent the
+construction of a *prefab* into main memory or the construction of
+descriptions of data like a *texture object* from a *texture instance*.
 
 - **metadata**: A data structure in the lisp global environment which holds
 various kinds of *abstract* data. Also a synonym for *abstract* data.
